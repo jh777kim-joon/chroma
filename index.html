@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CHROMA — An Editorial in Colour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;0,900;1,400;1,600&family=Inter:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Splitting/1.0.6/splitting.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--text:#f4efe6;--ink:#16140f}
+html{-webkit-font-smoothing:antialiased}
+body{background:#0c0a08;overflow-x:hidden;color:#f4efe6;
+  font-family:'Inter',sans-serif}
+
+/* ── Three.js 페인팅 캔버스 (fixed) ── */
+#paint{position:fixed;inset:0;z-index:0;width:100vw;height:100vh;display:block}
+/* 페인팅 위 미세 스크림 + 캔버스 그레인 */
+#scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 120% 90% at 50% 50%,transparent 40%,rgba(0,0,0,.28) 100%)}
+
+#content{position:relative;z-index:2}
+
+/* ── 공통 타이포 ── */
+.eyebrow{font-family:'Inter';font-weight:500;font-size:11px;
+  letter-spacing:.42em;text-transform:uppercase;opacity:.7}
+.display{font-family:'Playfair Display';font-weight:800;
+  line-height:.92;letter-spacing:-.01em}
+.body{font-family:'Inter';font-weight:300;line-height:1.95;
+  font-size:clamp(15px,1.45vw,19px);max-width:44ch}
+.kr{font-family:'Noto Serif KR';font-weight:300}
+
+/* 글자별 애니메이션 (Splitting.js .char) */
+.display .char{display:inline-block;will-change:transform,opacity}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 6vw;
+  color:#2a2118}
+.hero .eyebrow{margin-bottom:34px}
+.hero .display{font-size:clamp(72px,22vw,300px);font-weight:900}
+.hero .lead{font-family:'Noto Serif KR';font-weight:300;
+  font-size:clamp(15px,2vw,22px);letter-spacing:.05em;margin-top:30px;
+  max-width:30ch;line-height:1.8;opacity:.85}
+.scroll-cue{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);
+  font-family:'Inter';font-size:10px;letter-spacing:.4em;text-transform:uppercase;
+  opacity:.5;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateX(-50%) translateY(0);opacity:.3}
+  50%{transform:translateX(-50%) translateY(8px);opacity:.75}}
+
+/* ── 챕터 ── */
+.chapter{min-height:100vh;display:flex;align-items:center;
+  padding:14vh 9vw;position:relative}
+.chapter-inner{max-width:660px;position:relative}
+.chapter:nth-of-type(even){justify-content:flex-end}
+.chapter:nth-of-type(even) .chapter-inner{text-align:right}
+.chapter:nth-of-type(even) .body{margin-left:auto}
+.ch-num{font-family:'Playfair Display';font-weight:400;font-style:italic;
+  font-size:clamp(54px,12vw,170px);line-height:.7;opacity:.2;
+  margin-bottom:-.1em;display:block}
+.chapter .eyebrow{margin:0 0 20px}
+.chapter .display{font-size:clamp(54px,13vw,180px)}
+.ch-kr{font-family:'Noto Serif KR';font-weight:500;
+  font-size:clamp(17px,2.2vw,26px);letter-spacing:.32em;
+  margin:18px 0 34px;opacity:.78}
+.chapter .body{margin-top:8px}
+
+/* 섹션별 텍스트 색 (팔레트 대비) */
+.p1{color:#3a2417}    /* 여명: 따뜻한 갈색 */
+.p2{color:#dce8f0}    /* 심연: 차가운 흰 */
+.p3{color:#fbe6f5}    /* 만개: 연한 분홍빛 흰 */
+.p4{color:#2e342099}  /* 정적: 어두운 세이지 */
+.p4{color:#2c3320}
+.outro-sec{color:#ece8e0}
+
+/* ── OUTRO ── */
+.outro-sec{min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:0 6vw;gap:30px}
+.outro-sec .display{font-size:clamp(34px,7vw,90px);font-weight:600;font-style:italic}
+.outro-sec .fin{font-family:'Inter';font-size:11px;letter-spacing:.5em;
+  text-transform:uppercase;opacity:.55}
+
+/* ── 고정 UI ── */
+#side-l,#side-r{position:fixed;top:0;bottom:0;width:46px;z-index:5;
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+  mix-blend-mode:difference}
+#side-l{left:0}#side-r{right:0}
+.side-txt{writing-mode:vertical-rl;font-family:'Inter';font-size:9px;
+  letter-spacing:.45em;text-transform:uppercase;color:#fff;opacity:.6}
+#side-l .side-txt{transform:rotate(180deg)}
+
+#topbar{position:fixed;top:24px;left:0;right:0;z-index:6;
+  display:flex;justify-content:space-between;padding:0 60px;
+  mix-blend-mode:difference;pointer-events:none}
+.tb{font-family:'Inter';font-size:10px;letter-spacing:.34em;
+  text-transform:uppercase;color:#fff;opacity:.7}
+
+#progress{position:fixed;left:0;top:0;height:2px;z-index:7;width:0%;
+  background:#fff;mix-blend-mode:difference}
+
+/* 로더 */
+#ldr{position:fixed;inset:0;z-index:100;background:#0c0a08;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 1.4s ease}
+.ldr-mark{font-family:'Playfair Display';font-weight:900;
+  font-size:clamp(40px,9vw,110px);color:#f4efe6;letter-spacing:-.02em;
+  position:relative;overflow:hidden}
+.ldr-mark span{display:inline-block;animation:ldrUp 1.3s cubic-bezier(.7,0,.2,1) infinite alternate}
+@keyframes ldrUp{from{opacity:.25}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<canvas id="paint"></canvas>
+<div id="scrim"></div>
+
+<div id="ldr"><div class="ldr-mark"><span>C</span><span>H</span><span>R</span><span>O</span><span>M</span><span>A</span></div></div>
+
+<!-- 고정 UI -->
+<div id="progress"></div>
+<div id="topbar"><div class="tb">Chroma</div><div class="tb" id="tb-ch">00 / 05</div></div>
+<div id="side-l"><div class="side-txt">An Editorial in Colour</div></div>
+<div id="side-r"><div class="side-txt" id="side-r-txt">Hero</div></div>
+
+<main id="content">
+
+  <section class="hero" data-sec="0" data-side="Prelude">
+    <div class="eyebrow">An Editorial in Colour · No. 01</div>
+    <h1 class="display" data-splitting>CHROMA</h1>
+    <p class="lead kr">색은 빛이 우리에게 남긴<br>감정의 잔상이다.</p>
+    <div class="scroll-cue">scroll</div>
+  </section>
+
+  <section class="chapter p1" data-sec="1" data-side="Dawn">
+    <div class="chapter-inner">
+      <span class="ch-num">I</span>
+      <div class="eyebrow">Chapter One</div>
+      <h2 class="display" data-splitting>Dawn</h2>
+      <div class="ch-kr">여명</div>
+      <p class="body">모든 색은 어둠에서 시작한다. 여명은 검정이 처음으로 망설이는 순간이다. 호박빛과 산호빛이 수평선을 더듬을 때, 우리는 비로소 하루가 색을 가졌음을 깨닫는다.</p>
+    </div>
+  </section>
+
+  <section class="chapter p2" data-sec="2" data-side="Depth">
+    <div class="chapter-inner">
+      <span class="ch-num">II</span>
+      <div class="eyebrow">Chapter Two</div>
+      <h2 class="display" data-splitting>Depth</h2>
+      <div class="ch-kr">심연</div>
+      <p class="body">파랑은 가장 깊은 곳의 색이다. 바다도 하늘도, 멀어질수록 파래진다. 닿을 수 없는 것들이 우리에게 보내는 신호는 언제나 푸른빛을 띤다.</p>
+    </div>
+  </section>
+
+  <section class="chapter p3" data-sec="3" data-side="Bloom">
+    <div class="chapter-inner">
+      <span class="ch-num">III</span>
+      <div class="eyebrow">Chapter Three</div>
+      <h2 class="display" data-splitting>Bloom</h2>
+      <div class="ch-kr">만개</div>
+      <p class="body">만개한 색은 절정이자 소멸의 예고다. 자홍과 보라가 가장 선명하게 타오르는 순간, 그 빛은 이미 시들 준비를 한다. 가장 강렬한 것은 언제나 가장 짧다.</p>
+    </div>
+  </section>
+
+  <section class="chapter p4" data-sec="4" data-side="Stillness">
+    <div class="chapter-inner">
+      <span class="ch-num">IV</span>
+      <div class="eyebrow">Chapter Four</div>
+      <h2 class="display" data-splitting>Stillness</h2>
+      <div class="ch-kr">정적</div>
+      <p class="body">모든 색이 가라앉은 뒤 남는 것은 회색이 아니라 고요다. 세이지와 바랜 흰빛 사이에서, 색은 마침내 숨을 고른다. 끝이 아니라 여백이다.</p>
+    </div>
+  </section>
+
+  <section class="outro-sec" data-sec="5" data-side="Fin">
+    <h2 class="display" data-splitting>Light, briefly held.</h2>
+    <p class="lead kr" style="max-width:34ch;line-height:1.9;opacity:.8">당신이 본 모든 색은 결국<br>빛이 잠시 머문 자리였다.</p>
+    <div class="fin">CHROMA — fin</div>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Splitting/1.0.6/splitting.min.js"></script>
+<script>
+/* ════════════════════════════════════════
+   1. Lenis — 버터처럼 부드러운 스크롤
+   ════════════════════════════════════════ */
+let lenis=null;
+if(typeof Lenis!=='undefined'){
+  lenis=new Lenis({lerp:0.085, wheelMultiplier:0.95});
+  lenis.on('scroll',()=>{ if(window.ScrollTrigger) ScrollTrigger.update(); });
+  gsap.ticker.add((time)=>lenis.raf(time*1000));
+  gsap.ticker.lagSmoothing(0);
+}
+if(window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+/* ════════════════════════════════════════
+   2. Three.js 페인팅 캔버스
+   커서 반응 + 스크롤 색 전환 (살아있는 캔버스)
+   ════════════════════════════════════════ */
+const canvas=document.getElementById('paint');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false});
+renderer.setPixelRatio(1);
+const RES=0.7; /* 저해상도 렌더 → 페인팅 블러가 픽셀 숨김 (성능) */
+function setSize(){ renderer.setSize(innerWidth*RES, innerHeight*RES, false); }
+setSize();
+
+const glScene=new THREE.Scene();
+const glCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+
+/* 도메인 워핑 fBm 페인팅 셰이더 */
+const paintFrag=`
+  precision highp float;
+  varying vec2 vUv;
+  uniform float uTime;
+  uniform vec2  uMouse;
+  uniform float uMouseAmt;
+  uniform float uAspect;
+  uniform vec3  uColA;
+  uniform vec3  uColB;
+  uniform vec3  uColC;
+
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 p){
+    vec2 i=floor(p),f=fract(p);
+    vec2 u=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),
+               mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);
+  }
+  float fbm(vec2 p){
+    float v=0.,a=.5;
+    for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.02+vec2(1.3,7.1);a*=.5;}
+    return v;
+  }
+
+  void main(){
+    vec2 uv=vUv;
+    vec2 p=vec2(uv.x*uAspect,uv.y)*2.6;
+    float t=uTime*0.045;
+
+    /* 커서 stirring: 페인트를 휘젓는 효과 */
+    vec2 m=vec2(uMouse.x*uAspect,uMouse.y);
+    vec2 toM=vec2(uv.x*uAspect,uv.y)-m;
+    float md=length(toM);
+    float stir=exp(-md*2.6)*uMouseAmt;
+    float ang=stir*2.4;
+    float ca=cos(ang),sa=sin(ang);
+    p+=vec2(toM.x*ca-toM.y*sa, toM.x*sa+toM.y*ca)*stir*0.7;
+
+    /* 도메인 워핑 (붓질 같은 유기적 텍스처) */
+    vec2 q=vec2(fbm(p+vec2(0.,t)), fbm(p+vec2(5.2,1.3-t)));
+    vec2 r=vec2(fbm(p+3.5*q+vec2(1.7,9.2)+t*0.7),
+                fbm(p+3.5*q+vec2(8.3,2.8)-t*0.7));
+    float f=fbm(p+3.5*r);
+
+    /* 팔레트 매핑 (스크롤에 따라 uColA/B/C 보간됨) */
+    vec3 col=mix(uColA,uColB,smoothstep(0.0,0.62,f));
+    col=mix(col,uColC,smoothstep(0.45,1.0,f)*0.75);
+    col=mix(col,uColA,clamp(dot(q,q)*0.5,0.,1.));
+    col=mix(col,uColC,clamp(length(r)*0.32,0.,1.));
+
+    /* 커서 글로우 */
+    col+=vec3(1.0)*stir*0.12;
+
+    /* 캔버스 그레인 */
+    float g=hash(uv*vec2(900.,900.)+t)*0.045-0.022;
+    col+=g;
+
+    gl_FragColor=vec4(col,1.0);
+  }
+`;
+const paintMat=new THREE.ShaderMaterial({
+  uniforms:{
+    uTime:{value:0}, uMouse:{value:new THREE.Vector2(.5,.5)},
+    uMouseAmt:{value:0}, uAspect:{value:innerWidth/innerHeight},
+    uColA:{value:new THREE.Color(0xf5e6d3)},
+    uColB:{value:new THREE.Color(0xe8a87c)},
+    uColC:{value:new THREE.Color(0xc38d6f)},
+  },
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}`,
+  fragmentShader:paintFrag
+});
+glScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),paintMat));
+
+/* ── 챕터별 팔레트 (각 3색) ── */
+const PAL=[
+  [0xf5e6d3,0xe8a87c,0xc38d6f], /* 0 Prelude — 따뜻한 크림 */
+  [0xffd89b,0xff9a76,0xe76f51], /* 1 Dawn — 호박/산호 */
+  [0x0a2463,0x247ba0,0x1b9aaa], /* 2 Depth — 심해 청록 */
+  [0xc1379b,0x7b2cbf,0xe0aaff], /* 3 Bloom — 자홍/보라 */
+  [0x6a7b4f,0xa3b888,0xe3e9cf], /* 4 Stillness — 세이지 */
+  [0x1a1a1a,0x4a4a4a,0xb8b0a4], /* 5 Fin — 중립 */
+].map(p=>p.map(c=>new THREE.Color(c)));
+
+/* ════════════════════════════════════════
+   3. 스크롤 → 팔레트 보간 (살아있는 색 전환)
+   ════════════════════════════════════════ */
+let scrollP=0;
+function getScrollP(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  return max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+}
+const cA=new THREE.Color(),cB=new THREE.Color(),cC=new THREE.Color();
+const tA=PAL[0][0].clone(),tB=PAL[0][1].clone(),tC=PAL[0][2].clone();
+
+function updatePalette(){
+  scrollP=getScrollP();
+  const pos=scrollP*(PAL.length-1);
+  const i=Math.min(PAL.length-2,Math.floor(pos));
+  const f=pos-i;
+  tA.copy(PAL[i][0]).lerp(PAL[i+1][0],f);
+  tB.copy(PAL[i][1]).lerp(PAL[i+1][1],f);
+  tC.copy(PAL[i][2]).lerp(PAL[i+1][2],f);
+  /* 진행바 + 챕터 카운터 */
+  document.getElementById('progress').style.width=(scrollP*100)+'%';
+  const ch=Math.min(5,Math.round(scrollP*5));
+  document.getElementById('tb-ch').textContent='0'+ch+' / 05';
+}
+
+/* ════════════════════════════════════════
+   4. Splitting.js — 글자별 + GSAP ScrollTrigger
+   각 섹션이 시네마틱하게 진입
+   ════════════════════════════════════════ */
+function setupAnimations(){
+  let splitOk=false;
+  if(typeof Splitting!=='undefined'){
+    try{ Splitting(); splitOk=true; }catch(e){}
+  }
+
+  document.querySelectorAll('[data-splitting]').forEach(el=>{
+    const chars = splitOk ? el.querySelectorAll('.char') : [el];
+    gsap.set(chars,{yPercent:115,opacity:0});
+    if(window.ScrollTrigger){
+      ScrollTrigger.create({
+        trigger:el, start:'top 82%',
+        onEnter:()=>gsap.to(chars,{yPercent:0,opacity:1,
+          stagger:0.035,duration:0.9,ease:'power4.out'}),
+        onLeaveBack:()=>gsap.to(chars,{yPercent:115,opacity:0,
+          stagger:0.012,duration:0.35,ease:'power2.in'})
+      });
+    } else {
+      gsap.to(chars,{yPercent:0,opacity:1,stagger:0.04,duration:0.9,ease:'power4.out'});
+    }
+  });
+
+  /* 본문 + 부가 요소 시네마틱 페이드업 */
+  document.querySelectorAll('.body,.ch-kr,.ch-num,.chapter .eyebrow,.lead,.fin').forEach(el=>{
+    gsap.set(el,{y:34,opacity:0});
+    if(window.ScrollTrigger){
+      ScrollTrigger.create({trigger:el,start:'top 86%',
+        onEnter:()=>gsap.to(el,{y:0,opacity:1,duration:1.1,ease:'power3.out'}),
+        onLeaveBack:()=>gsap.to(el,{y:34,opacity:0,duration:0.4})
+      });
+    } else gsap.to(el,{y:0,opacity:1,duration:1});
+  });
+
+  /* 사이드바 라벨 섹션 동기화 */
+  document.querySelectorAll('[data-side]').forEach(sec=>{
+    if(!window.ScrollTrigger) return;
+    ScrollTrigger.create({trigger:sec,start:'top center',end:'bottom center',
+      onToggle:self=>{ if(self.isActive)
+        document.getElementById('side-r-txt').textContent=sec.dataset.side; }
+    });
+  });
+}
+
+/* ════════════════════════════════════════
+   5. 커서 추적
+   ════════════════════════════════════════ */
+const mouse=new THREE.Vector2(.5,.5);
+const mouseTarget=new THREE.Vector2(.5,.5);
+let mouseAmt=0;
+addEventListener('pointermove',e=>{
+  mouseTarget.set(e.clientX/innerWidth, 1-e.clientY/innerHeight);
+  mouseAmt=Math.min(mouseAmt+0.08,1.0);
+},{passive:true});
+
+/* ════════════════════════════════════════
+   리사이즈
+   ════════════════════════════════════════ */
+addEventListener('resize',()=>{
+  setSize();
+  paintMat.uniforms.uAspect.value=innerWidth/innerHeight;
+  if(window.ScrollTrigger) ScrollTrigger.refresh();
+});
+
+/* ════════════════════════════════════════
+   렌더 루프
+   ════════════════════════════════════════ */
+const t0=performance.now();
+function tick(){
+  requestAnimationFrame(tick);
+  const t=(performance.now()-t0)*.001;
+
+  updatePalette();
+
+  /* 커서 스무딩 + 영향력 감쇠 */
+  mouse.lerp(mouseTarget,0.08);
+  mouseAmt*=0.95;
+
+  /* 셰이더 uniform 부드럽게 보간 */
+  cA.lerp(tA,0.06); cB.lerp(tB,0.06); cC.lerp(tC,0.06);
+  paintMat.uniforms.uColA.value.copy(cA);
+  paintMat.uniforms.uColB.value.copy(cB);
+  paintMat.uniforms.uColC.value.copy(cC);
+  paintMat.uniforms.uMouse.value.copy(mouse);
+  paintMat.uniforms.uMouseAmt.value=mouseAmt;
+  paintMat.uniforms.uTime.value=t;
+
+  renderer.render(glScene,glCam);
+}
+
+/* ── 초기화 ── */
+cA.copy(PAL[0][0]); cB.copy(PAL[0][1]); cC.copy(PAL[0][2]);
+updatePalette();
+setupAnimations();
+tick();
+
+/* 로더 해제 */
+addEventListener('load',()=>{
+  setTimeout(()=>{
+    const ldr=document.getElementById('ldr');
+    ldr.style.opacity='0';
+    setTimeout(()=>ldr.remove(),1400);
+    if(window.ScrollTrigger) ScrollTrigger.refresh();
+  },600);
+});
+/* load 이벤트가 이미 지났을 경우 대비 */
+if(document.readyState==='complete'){
+  setTimeout(()=>{const l=document.getElementById('ldr');if(l){l.style.opacity='0';setTimeout(()=>l.remove(),1400);}},600);
+}
+</script>
+</body>
+</html>
